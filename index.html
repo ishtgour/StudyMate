@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyMate AI – Your Personal AI Study Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--text:#0F172A;--muted:#64748B;--line:#E2E8F0;--p:#4F46E5;--p2:#7C3AED;--pl:#EEF2FF;--ok:#16A34A;--okbg:#DCFCE7;--err:#DC2626;--errbg:#FEE2E2;--sh:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.05);--sw:264px}
+[data-theme=dark]{--bg:#0B1020;--card:#131A2E;--text:#E6EAF5;--muted:#94A3B8;--line:#222B45;--pl:#1E2547;--okbg:#10301D;--errbg:#3A1717;--sh:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .25s}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+i[data-lucide],svg.lucide{width:18px;height:18px;flex:none}
+/* sidebar */
+aside{width:var(--sw);background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;transition:width .25s,transform .25s;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:800;font-size:18px;white-space:nowrap}
+.logo b{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;flex:none}
+nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap;text-align:left;transition:.15s}
+.nav:hover{background:var(--bg);color:var(--text)}
+.nav.on{background:var(--pl);color:var(--p)}
+.side-b{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
+.user{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.user small{display:block;color:var(--muted)}
+body.collapsed{--sw:76px}
+body.collapsed .lbl{display:none}
+body.collapsed .nav,body.collapsed .user{justify-content:center;padding-inline:0}
+body.collapsed .logo{justify-content:center;padding-inline:0}
+main{flex:1;min-width:0;padding:28px clamp(16px,4vw,48px) 60px;max-width:1180px;margin:0 auto;width:100%}
+.top{display:none;align-items:center;gap:12px;margin-bottom:16px}
+.view{display:none}.view.on{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h1{font-size:28px;letter-spacing:-.02em}h2{font-size:22px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;transition:.15s}
+.btn.pri{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.btn.pri:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,70,229,.4)}
+.btn.sec{background:var(--card);border:1px solid var(--line)}
+.btn.sec:not(:disabled):hover{border-color:var(--p);color:var(--p)}
+.btn.sm{padding:7px 12px;font-size:13px}
+/* hero */
+.hero{margin-top:22px;border-radius:20px;padding:34px;background:linear-gradient(135deg,#312E81,#4F46E5 55%,#7C3AED);color:#fff;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.hero h2{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.03em}
+.hero p{opacity:.85;margin:10px 0 0;max-width:42ch}
+.drop{border:2px dashed rgba(255,255,255,.5);border-radius:16px;padding:24px;text-align:center;background:rgba(255,255,255,.08);transition:.2s}
+.drop.over{background:rgba(255,255,255,.2);border-color:#fff;transform:scale(1.02)}
+.drop .btn{background:#fff;color:#4338CA;margin-top:12px}
+.drop small{display:block;opacity:.75;margin-top:10px}
+.drop svg{width:30px;height:30px}
+.file{display:flex;align-items:center;gap:14px;background:#fff;color:var(--text);border-radius:14px;padding:14px}
+[data-theme=dark] .file{background:var(--card)}
+.file .ic{width:42px;height:42px;border-radius:10px;background:var(--pl);color:var(--p);display:grid;place-items:center;flex:none}
+.file .meta{flex:1;min-width:0}.file .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.file .meta small{color:var(--muted);font-size:12px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .2s}
+.x{padding:8px;border-radius:8px;color:var(--muted)}.x:hover{background:var(--errbg);color:var(--err)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--okbg);color:var(--ok)}
+.badge.bad{background:var(--errbg);color:var(--err)}
+/* features */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:22px}
+.feat{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:.2s}
+.feat:hover{transform:translateY(-4px);border-color:var(--p)}
+.feat .ic{width:44px;height:44px;border-radius:12px;background:var(--pl);color:var(--p);display:grid;place-items:center}
+.feat p{color:var(--muted);font-size:14px;flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.steps{padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:8px;margin-top:10px}
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty svg{width:40px;height:40px;color:var(--p);margin-bottom:10px}
+.empty h3{color:var(--text);margin-bottom:6px}
+/* tools */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--p);color:#fff}
+.doc{line-height:1.75;font-size:15.5px;max-width:75ch}
+.doc h1,.doc h2,.doc h3{margin:1.2em 0 .4em;font-size:19px}
+.doc ul,.doc ol{padding-left:22px;margin:.5em 0}.doc p{margin:.7em 0}
+.sk{display:grid;gap:12px}.sk i{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px;padding:0}
+.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:78%;padding:12px 16px;border-radius:16px;font-size:14.5px;line-height:1.6;position:relative}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m .cp{margin-top:8px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.dots{display:flex;gap:4px;padding:4px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-5px);opacity:.4}}
+.cin{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+.cin input{flex:1;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.src{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.src .tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-weight:600;text-transform:capitalize}
+.src .cite{margin-top:6px}
+/* quiz */
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .3s}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;margin-top:10px;background:var(--card);transition:.15s}
+.opt:hover{border-color:var(--p)}
+.opt.sel{border-color:var(--p);background:var(--pl)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--err);background:var(--errbg)}
+.opt .k{width:28px;height:28px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.expl{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--pl);font-size:14px}
+.score{text-align:center;padding:20px}
+.ring{width:140px;height:140px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:30px;font-weight:800}
+.review{margin-top:18px;display:grid;gap:14px}
+/* flashcards */
+.fc{perspective:1200px;max-width:640px;margin:10px auto;height:320px;cursor:pointer}
+.fi{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.fc.flip .fi{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font-size:20px;font-weight:600;line-height:1.5;border:1px solid var(--line);box-shadow:var(--sh);overflow:auto}
+.face small{position:absolute;top:16px;font-size:12px;color:var(--muted);font-weight:600}
+.front{background:var(--card)}
+.back{background:linear-gradient(135deg,#4F46E5,#7C3AED);color:#fff;transform:rotateY(180deg);border:0}
+.back small{color:rgba(255,255,255,.75)}
+.ctl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+/* settings */
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
+.set small{color:var(--muted);display:block}
+.sw{width:44px;height:24px;border-radius:99px;background:var(--line);position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--p)}.sw.on::after{left:23px}
+/* toast + modal */
+#toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:8px;z-index:100}
+.toast{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p);padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:14px;max-width:360px;animation:in .25s}
+.toast.ok{border-left-color:var(--ok)}.toast.er{border-left-color:var(--err)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;place-items:center;z-index:90;padding:16px}
+.modal.on{display:grid}.modal .card{max-width:400px;width:100%}
+@media(max-width:900px){
+ aside{position:fixed;left:0;transform:translateX(-100%);width:264px!important}
+ body.open aside{transform:none}
+ body.collapsed .lbl{display:inline}
+ .top{display:flex}.hero,.two{grid-template-columns:1fr}.m{max-width:92%}.fc{height:280px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+ <div class="logo"><b><i data-lucide="graduation-cap"></i></b><span class="lbl">StudyMate AI</span></div>
+ <nav id="nav"></nav>
+ <div class="side-b">
+  <div class="user"><div class="av">S</div><div class="lbl">Student<small>Free plan</small></div></div>
+  <button class="nav" id="themeBtn"><i data-lucide="moon"></i><span class="lbl">Dark mode</span></button>
+  <button class="nav" id="colBtn"><i data-lucide="panel-left-close"></i><span class="lbl">Collapse sidebar</span></button>
+ </div>
+</aside>
+<main>
+ <div class="top"><button class="btn sec sm" id="menuBtn" aria-label="Open menu"><i data-lucide="menu"></i></button><b>StudyMate AI</b></div>
+
+ <!-- DASHBOARD -->
+ <section class="view" id="v-dashboard">
+  <h1 id="greet">Good afternoon!</h1><p class="sub">Ready to make learning easier today?</p>
+  <div class="hero">
+   <div><h2>Study Smarter. Not Harder.</h2><p>Your personal AI-powered study companion that transforms notes into knowledge.</p></div>
+   <div id="uploadBox"></div>
+  </div>
+  <div class="grid" id="feats"></div>
+  <div class="two">
+   <div class="card"><h3>Recently uploaded</h3><div id="recent" style="margin-top:12px"></div></div>
+   <div class="card"><h3>Getting started</h3><ol class="steps"><li>Upload a PDF or TXT file of your notes.</li><li>Pick a tool: summary, questions, quiz or flashcards.</li><li>Your material stays loaded while you move between sections.</li></ol></div>
+  </div>
+  <div class="card" style="margin-top:22px">
+   <h3 style="display:flex;align-items:center;gap:8px"><i data-lucide="users"></i>Built by</h3>
+   <p class="sub">StudyMate AI is a project made by the three of us.</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px">
+    <div class="file" style="border:1px solid var(--line)"><div class="av">I</div><div class="meta"><b>Isht Gour</b><small>BTAM25O1033</small></div></div>
+    <div class="file" style="border:1px solid var(--line)"><div class="av">M</div><div class="meta"><b>Mayank Sonakiya</b><small>BTAI25O1000</small></div></div>
+    <div class="file" style="border:1px solid var(--line)"><div class="av">S</div><div class="meta"><b>Shourya Silakari</b><small>BTAD25O1034</small></div></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- MATERIAL -->
+ <section class="view" id="v-material">
+  <h1>My Study Material</h1><p class="sub">The document every AI tool is working from.</p>
+  <div class="card" style="margin-top:20px" id="matBody"></div>
+ </section>
+
+ <!-- SUMMARIZER -->
+ <section class="view" id="v-summarizer">
+  <h1>AI Summarizer</h1><p class="sub">Clear, structured summaries of your material.</p>
+  <div class="row"><div class="seg" id="detail"></div>
+   <button class="btn pri" id="sumGo"><i data-lucide="sparkles"></i>Generate summary</button>
+   <button class="btn sec" id="sumRe" disabled><i data-lucide="refresh-cw"></i>Regenerate</button>
+   <button class="btn sec" id="sumCp" disabled><i data-lucide="copy"></i>Copy summary</button></div>
+  <div class="card" id="sumOut"></div>
+ </section>
+
+ <!-- ASK -->
+ <section class="view" id="v-ask">
+  <h1>Ask AI</h1><p class="sub">Ask questions about your uploaded material.</p>
+  <div class="card chat" style="margin-top:20px">
+   <div class="msgs" id="msgs"></div>
+   <div class="cin"><input id="q" placeholder="Ask a question about your material…" autocomplete="off"><button class="btn pri" id="send"><i data-lucide="send"></i>Send</button></div>
+  </div>
+ </section>
+
+ <!-- QUIZ -->
+ <section class="view" id="v-quiz">
+  <h1>Quiz Generator</h1><p class="sub">Test yourself with AI-generated multiple-choice questions.</p>
+  <div class="row"><div class="seg" id="qn"></div><button class="btn pri" id="quizGo"><i data-lucide="brain"></i>Create quiz</button></div>
+  <div class="card" id="quizOut"></div>
+ </section>
+
+ <!-- FLASHCARDS -->
+ <section class="view" id="v-flashcards">
+  <h1>Flashcards</h1><p class="sub">Click a card to flip it.</p>
+  <div class="row"><div class="seg" id="fn"></div><button class="btn pri" id="fcGo"><i data-lucide="layers"></i>Create flashcards</button></div>
+  <div id="fcOut"></div>
+ </section>
+
+ <!-- SETTINGS -->
+ <section class="view" id="v-settings">
+  <h1>Settings</h1><p class="sub">Appearance and connection.</p>
+  <div class="card" style="margin-top:20px">
+   <div class="set"><div>Dark theme<small>Switch between light and dark.</small></div><button class="sw" id="swTheme" aria-label="Toggle dark theme"></button></div>
+   <div class="set"><div>Collapse sidebar by default<small>Saved in this browser.</small></div><button class="sw" id="swCol" aria-label="Toggle sidebar default"></button></div>
+   <div class="set"><div>Backend connection<small id="apiUrl"></small></div><div><span class="badge" id="stat">Checking…</span> <button class="btn sec sm" id="recheck">Recheck</button></div></div>
+   <div class="set"><div>AI model<small>Reported by your backend.</small></div><b id="model">—</b></div>
+  </div>
+ </section>
+</main>
+
+<div class="modal" id="modal"><div class="card"><h3>Remove study material?</h3><p class="sub">Your summary, chat, quiz and flashcards will be cleared.</p>
+ <div class="row" style="justify-content:flex-end;margin-bottom:0"><button class="btn sec" id="mNo">Keep it</button><button class="btn pri" id="mYes" style="background:var(--err)">Remove</button></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="fileIn" accept=".pdf,.txt,application/pdf,text/plain" hidden>
+
+<script>
+const API='http://127.0.0.1:8000';
+const S={text:'',name:'',chars:0,busy:false,detail:'Medium',nq:5,nc:10,summary:'',chat:[],quiz:null,qi:0,ans:[],done:false,cards:[],ci:0,uploading:false};
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons=()=>lucide.createIcons();
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* toasts */
+function toast(msg,type='info'){const t=el('div','toast '+(type==='ok'?'ok':type==='er'?'er':''),`<i data-lucide="${type==='ok'?'check-circle-2':type==='er'?'alert-circle':'info'}"></i><span>${esc(msg)}</span>`);$('#toasts').append(t);icons();setTimeout(()=>t.remove(),4200)}
+
+/* api */
+async function api(path,body){
+  if(S.busy)throw new Error('busy');
+  S.busy=true;
+  try{
+    let r;
+    try{r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+    catch(e){throw new Error('Cannot reach the backend. Start it with: uvicorn main:app --reload (http://127.0.0.1:8000)')}
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:d.detail?JSON.stringify(d.detail):'Request failed ('+r.status+')');
+    return d;
+  }finally{S.busy=false;sync()}
+}
+const need=()=>{if(!S.text){toast('Upload study material first.','er');go('dashboard');return false}return true};
+
+/* nav */
+const NAV=[['dashboard','layout-dashboard','Dashboard'],['material','folder-open','My Study Material'],['summarizer','file-text','AI Summarizer'],['ask','message-circle','Ask AI'],['quiz','brain','Quiz Generator'],['flashcards','layers','Flashcards'],['settings','settings','Settings']];
+NAV.forEach(([id,ic,l])=>{const b=el('button','nav',`<i data-lucide="${ic}"></i><span class="lbl">${l}</span>`);b.dataset.v=id;b.onclick=()=>go(id);$('#nav').append(b)});
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));document.querySelectorAll('#nav .nav').forEach(b=>b.classList.toggle('on',b.dataset.v===id));document.body.classList.remove('open');location.hash=id;window.scrollTo(0,0);if(id==='settings')checkStatus()}
+
+/* theme + sidebar */
+function setTheme(d){document.documentElement.dataset.theme=d?'dark':'light';lsSet('sm-theme',d?'dark':'light');$('#themeBtn .lbl').textContent=d?'Light mode':'Dark mode';$('#themeBtn').firstElementChild.outerHTML=`<i data-lucide="${d?'sun':'moon'}"></i>`;$('#swTheme').classList.toggle('on',d);icons()}
+function setCol(c){document.body.classList.toggle('collapsed',c);lsSet('sm-col',c?'1':'0');$('#swCol').classList.toggle('on',c)}
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
+$('#swTheme').onclick=$('#themeBtn').onclick;
+$('#colBtn').onclick=()=>setCol(!document.body.classList.contains('collapsed'));
+$('#swCol').onclick=$('#colBtn').onclick;
+$('#menuBtn').onclick=()=>document.body.classList.toggle('open');
+
+/* greeting */
+const h=new Date().getHours();$('#greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'!';
+
+/* segmented controls */
+function seg(id,opts,key,cb){const w=$(id);opts.forEach(o=>{const b=el('button','',o);b.onclick=()=>{S[key]=typeof o==='number'?o:o;draw()};w.append(b)});const draw=()=>{[...w.children].forEach((b,i)=>b.classList.toggle('on',opts[i]===S[key]))};draw()}
+seg('#detail',['Short','Medium','Detailed'],'detail');
+seg('#qn',[5,10,15,20],'nq');
+seg('#fn',[5,10,15,20],'nc');
+
+/* feature cards */
+[['summarizer','file-text','AI Summarizer','Turn lengthy study materials into clear, structured summaries.','Generate Summary'],['ask','message-circle','Ask Your Material','Ask questions and get intelligent answers based on your uploaded notes.','Ask AI'],['quiz','brain','Smart Quiz Generator','Test your knowledge with AI-generated multiple-choice questions.','Create Quiz'],['flashcards','layers','AI Flashcards','Memorize important concepts using interactive flashcards.','Create Flashcards']].forEach(([id,ic,t,d,b])=>{
+  const c=el('div','card feat',`<div class="ic"><i data-lucide="${ic}"></i></div><h3>${t}</h3><p>${d}</p><button class="btn pri aiOnly">${b}</button>`);
+  c.onclick=()=>{if(need())go(id)};$('#feats').append(c)});
+
+/* upload */
+function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}
+function renderUpload(info){
+  const b=$('#uploadBox');b.innerHTML='';
+  if(info){ // uploading
+    b.append(el('div','file',`<div class="ic"><i data-lucide="file"></i></div><div class="meta"><b>${esc(info.name)}</b><small>${fmt(info.size)} · ${info.stage}</small><div class="bar"><i id="pbar" style="width:${info.pct||0}%"></i></div></div>`));
+  }else if(S.text){
+    const f=el('div','file',`<div class="ic"><i data-lucide="file-check-2"></i></div><div class="meta"><b>${esc(S.name)}</b><small>${S.chars.toLocaleString()} characters extracted</small><br><span class="badge" style="margin-top:6px"><i data-lucide="check" style="width:12px;height:12px"></i>Text ready</span></div><button class="x" aria-label="Remove file"><i data-lucide="trash-2"></i></button>`);
+    f.querySelector('.x').onclick=()=>$('#modal').classList.add('on');b.append(f);
+  }else{
+    const d=el('div','drop',`<i data-lucide="upload-cloud"></i><div style="font-size:15px;margin-top:6px">Drag and drop your notes here</div><button class="btn"><i data-lucide="paperclip"></i>Upload Study Material</button><small>PDF or TXT</small>`);
+    d.querySelector('button').onclick=()=>$('#fileIn').click();
+    ['dragenter','dragover'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('over')}));
+    ['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('over')}));
+    d.addEventListener('drop',ev=>upload(ev.dataTransfer.files[0]));b.append(d);
+  }
+  icons();
+}
+$('#fileIn').onchange=e=>{upload(e.target.files[0]);e.target.value=''};
+function upload(f){
+  if(!f||S.uploading)return;
+  const ok=/\.(pdf|txt)$/i.test(f.name);
+  if(!ok){toast('Unsupported file type. Please upload a PDF or TXT file.','er');return}
+  if(f.size===0){toast('That file is empty.','er');return}
+  S.uploading=true;renderUpload({name:f.name,size:f.size,stage:'Uploading…',pct:0});
+  const fd=new FormData();fd.append('file',f);
+  const x=new XMLHttpRequest();x.open('POST',API+'/api/upload');
+  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);const bar=$('#pbar');if(bar)bar.style.width=p+'%';if(p>=100)renderUpload({name:f.name,size:f.size,stage:'Extracting text…',pct:100})}};
+  const fail=m=>{S.uploading=false;renderUpload();toast(m,'er')};
+  x.onerror=()=>fail('Cannot reach the backend. Start it and try again.');
+  x.onload=()=>{
+    let d={};try{d=JSON.parse(x.responseText)}catch(e){}
+    if(x.status<200||x.status>=300)return fail(typeof d.detail==='string'?d.detail:'Upload failed ('+x.status+').');
+    if(!d.text||!d.text.trim())return fail('No readable text found in this file.');
+    S.uploading=false;resetWork();S.text=d.text;S.name=d.filename||f.name;S.chars=d.char_count??d.text.length;
+    sync();toast('Upload complete: '+S.name,'ok');
+  };
+  x.send(fd);
+}
+function resetWork(){S.summary='';S.chat=[];S.quiz=null;S.cards=[];S.ans=[];S.done=false;S.qi=0;S.ci=0;drawSum();drawChat();drawQuiz();drawCards()}
+$('#mNo').onclick=()=>$('#modal').classList.remove('on');
+$('#mYes').onclick=()=>{$('#modal').classList.remove('on');S.text='';S.name='';S.chars=0;resetWork();sync();toast('Study material removed.')};
+
+/* sync UI with state */
+function sync(){
+  if(!S.uploading)renderUpload();
+  document.querySelectorAll('.aiOnly').forEach(b=>b.disabled=!S.text);
+  ['#sumGo','#quizGo','#fcGo','#send'].forEach(s=>$(s).disabled=!S.text||S.busy);
+  $('#sumRe').disabled=!S.summary||S.busy;$('#sumCp').disabled=!S.summary;
+  $('#q').disabled=!S.text;
+  const r=$('#recent');r.innerHTML=S.text?`<div class="file" style="border:1px solid var(--line)"><div class="ic"><i data-lucide="file-text"></i></div><div class="meta"><b>${esc(S.name)}</b><small>${S.chars.toLocaleString()} characters</small></div></div>`:'<p class="sub">Nothing yet. Your uploaded document will appear here.</p>';
+  const m=$('#matBody');
+  m.innerHTML=S.text?`<div class="file" style="border:1px solid var(--line)"><div class="ic"><i data-lucide="file-check-2"></i></div><div class="meta"><b>${esc(S.name)}</b><small>${S.chars.toLocaleString()} characters · ${S.text.split(/\s+/).length.toLocaleString()} words</small></div><button class="btn sec sm" id="rm"><i data-lucide="trash-2"></i>Remove</button></div><h3 style="margin:18px 0 8px">Extracted text preview</h3><div class="doc" style="white-space:pre-wrap;max-height:360px;overflow:auto;font-size:14px;color:var(--muted)">${esc(S.text.slice(0,3000))}${S.text.length>3000?'…':''}</div>`:emptyState('folder-open','No material yet','Upload a PDF or TXT file from the dashboard to get started.',true);
+  const rm=$('#rm');if(rm)rm.onclick=()=>$('#modal').classList.add('on');
+  const ub=m.querySelector('.goUp');if(ub)ub.onclick=()=>{go('dashboard');$('#fileIn').click()};
+  drawSum();drawQuizIfEmpty();drawCardsIfEmpty();icons();
+}
+function emptyState(ic,t,d,btn){return `<div class="empty"><i data-lucide="${ic}"></i><h3>${t}</h3><p>${d}</p>${btn?'<button class="btn pri goUp" style="margin-top:16px"><i data-lucide="upload"></i>Upload Study Material</button>':''}</div>`}
+const noMat=()=>emptyState('upload-cloud','Upload material to begin','This tool needs a PDF or TXT document to work from.',true);
+const skel=()=>'<div class="sk"><i style="width:40%"></i><i></i><i></i><i style="width:85%"></i><i></i><i style="width:60%"></i></div>';
+function wireUp(c){const b=c.querySelector('.goUp');if(b)b.onclick=()=>{go('dashboard');$('#fileIn').click()}}
+
+/* markdown */
+function md(src){
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g,'$1<i>$2</i>').replace(/`(.+?)`/g,'<code>$1</code>');
+  let out='',list=null;const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  src.split('\n').forEach(l=>{
+    let m;
+    if(m=l.match(/^\s*(#{1,4})\s+(.*)/)){close();out+=`<h3>${inl(m[2])}</h3>`}
+    else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){close();out+='<ul>';list='ul'}out+=`<li>${inl(m[1])}</li>`}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out+='<ol>';list='ol'}out+=`<li>${inl(m[1])}</li>`}
+    else if(l.trim()===''){close()}
+    else{close();out+=`<p>${inl(l)}</p>`}
+  });close();return out;
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied to clipboard.','ok')}catch(e){toast('Copy failed. Select the text and copy manually.','er')}}
+
+/* summarizer */
+function drawSum(loading){
+  const o=$('#sumOut');
+  if(!S.text)o.innerHTML=noMat();
+  else if(loading)o.innerHTML=skel();
+  else if(S.summary)o.innerHTML=`<div class="doc">${md(S.summary)}</div>`;
+  else o.innerHTML=emptyState('file-text','No summary yet','Choose a detail level, then select Generate summary.');
+  wireUp(o);icons();
+}
+async function summarize(){
+  if(!need()||S.busy)return;drawSum(true);sync_btns();
+  try{const d=await api('/api/summarize',{text:S.text,detail:S.detail});S.summary=d.summary||'';if(!S.summary)throw new Error('The backend returned an empty summary.');toast('Summary ready.','ok')}
+  catch(e){if(e.message!=='busy')toast(e.message,'er')}
+  sync();
+}
+function sync_btns(){['#sumGo','#sumRe','#quizGo','#fcGo','#send'].forEach(s=>$(s).disabled=true)}
+$('#sumGo').onclick=summarize;$('#sumRe').onclick=summarize;$('#sumCp').onclick=()=>copy(S.summary);
+
+/* chat */
+function drawChat(){
+  const w=$('#msgs');w.innerHTML='';
+  if(!S.chat.length){w.innerHTML=S.text?emptyState('message-circle','Ask your first question','Answers come from your uploaded material.'):noMat();wireUp(w)}
+  S.chat.forEach(m=>{
+    const e=el('div','m '+(m.r==='u'?'u':'a'));
+    if(m.typing)e.innerHTML='<div class="dots"><i></i><i></i><i></i></div>';
+    else if(m.r==='u')e.textContent=m.t;
+    else{e.innerHTML=md(m.t)+'<button class="cp"><i data-lucide="copy" style="width:13px;height:13px"></i>Copy</button>';e.querySelector('.cp').onclick=()=>copy(m.t);
+      if(m.strategy){const box=el('div','src'),tag=el('span','tag');tag.textContent=m.strategy+' search';tag.title=m.reason||'';box.append(tag);
+        (m.citations||[]).forEach(c=>{const d=el('div','cite');d.textContent=`${c.page?'Page '+c.page+' · ':''}Chunk ${c.chunk_id}: ${c.snippet}`;box.append(d)});
+        e.insertBefore(box,e.querySelector('.cp'))}}
+    w.append(e)});
+  w.scrollTop=w.scrollHeight;icons();
+}
+async function ask(){
+  const q=$('#q').value.trim();if(!q||!need()||S.busy)return;
+  $('#q').value='';S.chat.push({r:'u',t:q},{r:'a',typing:true});drawChat();sync_btns();
+  try{const d=await api('/api/qa',{text:S.text,question:q});S.chat.pop();S.chat.push({r:'a',t:d.answer||'No answer was returned.',strategy:d.strategy,reason:d.strategy_reason,citations:d.citations})}
+  catch(e){S.chat.pop();S.chat.push({r:'a',t:'Sorry, that failed: '+e.message});if(e.message!=='busy')toast(e.message,'er')}
+  drawChat();sync();
+}
+$('#send').onclick=ask;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+
+/* quiz */
+const L='ABCDEFGH';
+const qText=q=>q.question||q.q||'';
+function drawQuizIfEmpty(){if(!S.quiz)drawQuiz()}
+function drawQuiz(loading){
+  const o=$('#quizOut');
+  if(!S.text){o.innerHTML=noMat();wireUp(o);icons();return}
+  if(loading){o.innerHTML=skel();return}
+  if(!S.quiz){o.innerHTML=emptyState('brain','Ready when you are','Pick the number of questions and select Create quiz.');icons();return}
+  if(S.done)return drawResults();
+  const q=S.quiz[S.qi],n=S.quiz.length,last=S.qi===n-1;
+  o.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600"><span>Question ${S.qi+1} of ${n}</span><span>${S.ans.filter(a=>a!=null).length} answered</span></div><div class="prog"><i style="width:${(S.qi+1)/n*100}%"></i></div><h2 style="margin:22px 0 6px;font-size:19px;line-height:1.4">${esc(qText(q))}</h2><div id="opts"></div><div class="ctl" style="justify-content:space-between"><button class="btn sec" id="prev" ${S.qi?'':'disabled'}><i data-lucide="arrow-left"></i>Previous</button>${last?'<button class="btn pri" id="subq"><i data-lucide="check"></i>Submit Quiz</button>':'<button class="btn pri" id="next">Next Question<i data-lucide="arrow-right"></i></button>'}</div>`;
+  q.options.forEach((t,i)=>{const b=el('button','opt'+(S.ans[S.qi]===i?' sel':''),`<span class="k">${L[i]}</span><span>${esc(t)}</span>`);b.onclick=()=>{S.ans[S.qi]=i;drawQuiz()};$('#opts').append(b)});
+  $('#prev').onclick=()=>{S.qi--;drawQuiz()};
+  if(last)$('#subq').onclick=()=>{const miss=S.quiz.length-S.ans.filter(a=>a!=null).length;if(miss&&!confirm(miss+' question(s) unanswered. Submit anyway?'))return;S.done=true;drawQuiz()};
+  else $('#next').onclick=()=>{S.qi++;drawQuiz()};
+  icons();
+}
+function drawResults(){
+  const n=S.quiz.length,c=S.quiz.filter((q,i)=>S.ans[i]===q.correct_index).length,p=Math.round(c/n*100);
+  const col=p>=70?'var(--ok)':p>=40?'var(--p)':'var(--err)';
+  const o=$('#quizOut');
+  o.innerHTML=`<div class="score"><div class="ring" style="background:conic-gradient(${col} ${p*3.6}deg,var(--line) 0);"><div style="background:var(--card);width:112px;height:112px;border-radius:50%;display:grid;place-items:center">${p}%</div></div><h2>You scored ${c} out of ${n}</h2><p class="sub">${p>=70?'Strong result. Keep it up.':p>=40?'Good start. Review the explanations below.':'Review the explanations below and try again.'}</p><div class="ctl"><button class="btn pri" id="retake"><i data-lucide="rotate-ccw"></i>Retake Quiz</button></div></div><div class="review" id="rev"></div>`;
+  S.quiz.forEach((q,i)=>{
+    const d=el('div','card',`<b>${i+1}. ${esc(qText(q))}</b>`);
+    q.options.forEach((t,j)=>{const cls=j===q.correct_index?'right':j===S.ans[i]?'wrong':'';d.append(el('div','opt '+cls,`<span class="k">${L[j]}</span><span>${esc(t)}</span>`))});
+    if(S.ans[i]==null)d.append(el('p','sub','Not answered'));
+    if(q.explanation)d.append(el('div','expl','<b>Explanation:</b> '+esc(q.explanation)));
+    $('#rev').append(d)});
+  $('#retake').onclick=()=>{S.ans=[];S.qi=0;S.done=false;drawQuiz();window.scrollTo(0,0)};icons();
+}
+$('#quizGo').onclick=async()=>{
+  if(!need()||S.busy)return;S.quiz=null;drawQuiz(true);sync_btns();
+  try{const d=await api('/api/quiz',{text:S.text,num_questions:S.nq});
+    const qs=(d.quiz||[]).filter(q=>q&&Array.isArray(q.options)&&q.options.length>1);
+    if(!qs.length)throw new Error('The backend returned no usable questions. Try again.');
+    S.quiz=qs;S.qi=0;S.ans=[];S.done=false;toast('Quiz ready: '+qs.length+' questions.','ok')}
+  catch(e){if(e.message!=='busy')toast(e.message,'er')}
+  drawQuiz();sync();
+};
+
+/* flashcards */
+const front=c=>c.front||c.question||c.term||c.q||'';
+const back=c=>c.back||c.answer||c.definition||c.a||'';
+function drawCardsIfEmpty(){if(!S.cards.length)drawCards()}
+function drawCards(loading){
+  const o=$('#fcOut');
+  if(!S.text){o.innerHTML='<div class="card">'+noMat()+'</div>';wireUp(o);icons();return}
+  if(loading){o.innerHTML='<div class="card">'+skel()+'</div>';return}
+  if(!S.cards.length){o.innerHTML='<div class="card">'+emptyState('layers','No flashcards yet','Pick how many cards you want, then select Create flashcards.')+'</div>';icons();return}
+  const c=S.cards[S.ci];
+  o.innerHTML=`<div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip card"><div class="fi"><div class="face front"><small>Question</small>${esc(front(c))}</div><div class="face back"><small>Answer</small>${esc(back(c))}</div></div></div><div class="ctl"><button class="btn sec" id="fp" ${S.ci?'':'disabled'}><i data-lucide="arrow-left"></i>Previous</button><b>${S.ci+1}/${S.cards.length}</b><button class="btn sec" id="fnx" ${S.ci<S.cards.length-1?'':'disabled'}>Next<i data-lucide="arrow-right"></i></button></div><div class="ctl"><button class="btn sec sm" id="fsh"><i data-lucide="shuffle"></i>Shuffle</button><button class="btn sec sm" id="frs"><i data-lucide="rotate-ccw"></i>Restart</button></div>`;
+  const fc=$('#fc'),flip=()=>fc.classList.toggle('flip');
+  fc.onclick=flip;fc.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+  $('#fp').onclick=()=>{S.ci--;drawCards()};$('#fnx').onclick=()=>{S.ci++;drawCards()};
+  $('#fsh').onclick=()=>{for(let i=S.cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.cards[i],S.cards[j]]=[S.cards[j],S.cards[i]]}S.ci=0;drawCards();toast('Cards shuffled.')};
+  $('#frs').onclick=()=>{S.ci=0;drawCards()};icons();
+}
+$('#fcGo').onclick=async()=>{
+  if(!need()||S.busy)return;S.cards=[];drawCards(true);sync_btns();
+  try{const d=await api('/api/flashcards',{text:S.text,num_cards:S.nc});
+    const cs=(d.cards||[]).filter(c=>front(c)&&back(c));
+    if(!cs.length)throw new Error('The backend returned no usable flashcards. Try again.');
+    S.cards=cs;S.ci=0;toast(cs.length+' flashcards ready.','ok')}
+  catch(e){if(e.message!=='busy')toast(e.message,'er')}
+  drawCards();sync();
+};
+
+/* settings / status */
+async function checkStatus(){
+  const s=$('#stat');$('#apiUrl').textContent=API;s.className='badge';s.textContent='Checking…';
+  try{const r=await fetch(API+'/api/status');if(!r.ok)throw 0;const d=await r.json();
+    s.textContent='Connected';$('#model').textContent=d.model||d.model_name||d.gemini_model||'Google Gemini'}
+  catch(e){s.className='badge bad';s.textContent='Backend not running';$('#model').textContent='Unavailable'}
+}
+$('#recheck').onclick=checkStatus;
+
+/* init */
+setTheme(lsGet('sm-theme')?lsGet('sm-theme')==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
+setCol(lsGet('sm-col')==='1');
+drawChat();drawQuiz();drawCards();sync();
+const start=location.hash.slice(1);go(NAV.some(n=>n[0]===start)?start:'dashboard');
+checkStatus();
+</script>
+</body>
+</html>
